@@ -1,0 +1,17 @@
+# 1. Obtener todos los productos
+GET http://localhost:3000/api/products
+
+###
+
+# 2. Buscar por nombre o marca
+GET http://localhost:3000/api/products?q=hp
+
+###
+
+# 3. Obtener un producto por ID
+GET http://localhost:3000/api/products/1
+
+###
+
+# 4. Eliminar un producto
+DELETE http://localhost:3000/api/products/2
