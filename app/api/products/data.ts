@@ -14,7 +14,7 @@ export interface Product{
 
 export type NewProduct = Omit<Product, "id">
 
-export const products: Product[] = [
+/*export const products: Product[] = [
     {
         id: 2221,
         name:"Audífonos XYZ",
@@ -47,4 +47,4 @@ export const products: Product[] = [
         sold: 0,
         rating: 4.5,
     }
-];
+];*/
