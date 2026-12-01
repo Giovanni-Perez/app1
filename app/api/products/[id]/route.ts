@@ -35,24 +35,31 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
         const body: NewProduct = await req.json();
         const numeroId = Number(id);
 
+        console.log("📥 ID recibido:", numeroId);
+        console.log("📦 Datos a actualizar:", body);
+
         if (isNaN(numeroId)) {
             return Response.json({ error: "ID inválido" }, { status: 400 })
         }
 
         const existe = await getAllProductByid(numeroId);
+        console.log("🔍 Producto existe?", !!existe);
+        
         if (!existe) {
             return Response.json({ error: "Producto no encontrado" }, { status: 404 })
         }
 
         const resultado = await updateSingleProduct(numeroId, body);
+        console.log("💾 Resultado Supabase:", resultado);
 
         if (resultado.error) {
+            console.error("❌ Error de Supabase:", resultado.error);
             return Response.json({ error: "Fallo al actualizar en base de datos" }, { status: 500 })
         }
 
-        return Response.json(resultado)
+        return Response.json(resultado.data?.[0])
     } catch (err) {
-        console.error("Error PUT /products/[id]", err)
+        console.error("🔥 Error completo en PUT /products/[id]:", err)
         return Response.json({ error: "Error interno del servidor" }, { status: 500 })
     }
 }

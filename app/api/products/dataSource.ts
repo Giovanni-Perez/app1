@@ -72,16 +72,19 @@ export async function createProduct(nuevoProducto: NewProduct): Promise<Product>
     }
     return data as Product;
 }
-
 // PASO 11
-// ✔ Qué hace: Recibo el id + datos modificados, hago .update() + .eq("id",id) para editar en Supabase
+// ✔ Qué hace: Recibo el id + datos modificados, quito el campo que no existe y actualizo en Supabase
 // ➡ SIGUIENTE: Devuelvo el resultado → api/products/[id]/route.ts PUT (Paso 10)
 export async function updateSingleProduct(id: number, producto: Partial<Product>) {
     const cookieStore = await cookies();
     const supabase = await createClient(cookieStore);
+    
+    // ✅ Quito el campo "sold" que no existe en mi tabla de Supabase
+    const { sold, ...datosSinCampoExtra } = producto;
+    
     const { data, error } = await supabase
         .from("Products")
-        .update(producto)
+        .update(datosSinCampoExtra)  // ← Solo los campos que sí existen
         .eq("id", id)
         .select()
 
