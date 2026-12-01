@@ -1,7 +1,8 @@
 "use client";
 
 import { Product } from "@/app/api/products/data";
-import { saveProduct, updateProduct } from "@/app/services/products-service";
+// ✅ Ruta CORRECTA: salimos de "components" para llegar a "actions.ts"
+import { crearProducto, editarProducto } from "../actions";
 import { useRouter } from "next/navigation";
 import {
   Button,
@@ -37,24 +38,31 @@ export function ProductForm({ Product }: Props) {
       stock: Number(formValues.stock),
       rating: Number(formValues.rating),
       sold: Product?.sold ?? 0,
-    }
+    };
 
     try {
       if (esEdicion && Product) {
-        await updateProduct(Product.id, datosProducto)
-        alert("Producto actualizado");
-        router.push("/dashboard/products")
+        const resultado = await editarProducto(Product.id, datosProducto);
+        if (resultado.ok) {
+          alert("Producto actualizado");
+          router.push("/dashboard/products");
+        } else {
+          alert(`Error: ${resultado.error}`);
+        }
       } else {
-        await saveProduct(datosProducto)
-        alert("Producto guardado");
-        router.push("/dashboard/products")
+        const resultado = await crearProducto(datosProducto);
+        if (resultado.ok) {
+          alert("Producto guardado");
+          router.push("/dashboard/products");
+        } else {
+          alert(`Error: ${resultado.error}`);
+        }
       }
     } catch (err) {
       console.error(err);
-      alert(`Error: ${(err as Error).message}`)
+      alert(`Error: ${(err as Error).message}`);
     }
   }
-
 
   return (
     <div className="mt-10 ml-6">
