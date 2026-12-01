@@ -14,9 +14,10 @@ export default async function ProductDetailPage({ params }: Props) {
 
   // Hago fetch a mi ruta GET /api/products/{id} para pedir la información del producto guardado en Supabase
   // cache:"no‑store" para que siempre me traiga la información actualizada de la base
-  const res = await fetch(`http://localhost:3000/api/products/${id}`, {
-    cache: "no-store",
-  });
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+const res = await fetch(`${baseUrl}/api/products/${id}`, {
+  cache: "no-store",
+});
 
   // Si la respuesta sale mal (ej: el producto no existe), mando a la página de error 404 notFound
   if (!res.ok) notFound();
