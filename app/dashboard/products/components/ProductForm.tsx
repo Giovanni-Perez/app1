@@ -21,7 +21,7 @@ export function ProductForm({ Product }: Props) {
   const router = useRouter();
   const esEdicion = !!Product?.id;
 
-  function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const formValues = Object.fromEntries(formData);
@@ -36,31 +36,25 @@ export function ProductForm({ Product }: Props) {
       currency: String(formValues.currency),
       stock: Number(formValues.stock),
       rating: Number(formValues.rating),
-      sold: Product?.sold ?? 0,  // ✅ Aquí tomamos el valor existente o 0 si es nuevo
+      sold: Product?.sold ?? 0,
     }
 
-    if (esEdicion && Product) {
-      updateProduct(Product.id, datosProducto)
-        .then(() => {
-          alert("Producto actualizado");
-          router.push("/dashboard/products")
-        })
-        .catch((err: Error) => {
-          console.error(err);
-          alert(`Error al actualizar: ${err.message}`)
-        })
-    } else {
-      saveProduct(datosProducto)
-        .then(() => {
-          alert("Producto guardado");
-          router.push("/dashboard/products")
-        })
-        .catch((err: Error) => {
-          console.error(err);
-          alert(`Error al guardar: ${err.message}`)
-        })
+    try {
+      if (esEdicion && Product) {
+        await updateProduct(Product.id, datosProducto)
+        alert("Producto actualizado");
+        router.push("/dashboard/products")
+      } else {
+        await saveProduct(datosProducto)
+        alert("Producto guardado");
+        router.push("/dashboard/products")
+      }
+    } catch (err) {
+      console.error(err);
+      alert(`Error: ${(err as Error).message}`)
     }
   }
+
 
   return (
     <div className="mt-10 ml-6">
