@@ -35,50 +35,47 @@ export async function getAllProductByid(id: number): Promise<Product | null> {
     }
     return data?.[0] ?? null;
 }
+
 // PASO 16
-// ✔ Qué hace: Inserta el producto NUEVO en Supabase
+// ✔ Qué hace: Inserta el producto NUEVO en Supabase (id lo genera Supabase automáticamente)
 // ➡ SIGUIENTE: Regresa el producto creado → api/products/route.ts POST (Paso 15)
 export async function createProduct(nuevoProducto: NewProduct): Promise<Product> {
     const cookieStore = await cookies();
     const supabase = await createClient(cookieStore);
     
-    // ✅ Aseguramos que sold siempre venga con valor 0 si es producto nuevo
+    // ✅ NewProduct ya NO incluye id, así que lo usamos directo
     const productoGuardar = {
         ...nuevoProducto,
         sold: nuevoProducto.sold ?? 0
     };
     
-    // ✅ Quitamos .single() y tomamos el primer elemento del arreglo
     const { data, error } = await supabase
         .from("Products")
         .insert(productoGuardar)
         .select()
 
     if (error) {
-        console.error("❌ Error al crear producto en Supabase:", error);
+        console.error("❌ Error de Supabase:", error);
         throw error;
     }
     
     if (!data || data.length === 0) {
-        throw new Error("No se devolvieron datos después de insertar");
+        throw new Error("No se devolvieron datos");
     }
     
     return data[0] as Product;
 }
     
 // PASO 11
-// ✔ Qué hace: Recibo el id + datos modificados, quito el campo que no existe y actualizo en Supabase
+// ✔ Qué hace: Recibo el id + datos modificados y actualizo todo en Supabase
 // ➡ SIGUIENTE: Devuelvo el resultado → api/products/[id]/route.ts PUT (Paso 10)
 export async function updateSingleProduct(id: number, producto: Partial<Product>) {
     const cookieStore = await cookies();
     const supabase = await createClient(cookieStore);
     
-    // ✅ Quito el campo "sold" que no existe en mi tabla de Supabase
-    const { sold, ...datosSinCampoExtra } = producto;
-    
     const { data, error } = await supabase
         .from("Products")
-        .update(datosSinCampoExtra)  // ← Solo los campos que sí existen
+        .update(producto)
         .eq("id", id)
         .select()
 
