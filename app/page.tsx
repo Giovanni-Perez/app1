@@ -7,7 +7,7 @@ export default function HomePage() {
   const router = useRouter();
   
   useEffect(() => {
-    router.push("/dashboard/products");
+    router.push("products");
   }, [router]);
   
   return <p>Cargando...</p>;
