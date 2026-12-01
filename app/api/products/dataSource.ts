@@ -36,25 +36,34 @@ export async function getAllProductByid(id: number): Promise<Product | null> {
     return data?.[0] ?? null;
 }
 // PASO 16
-// ✔ Qué hace: Inserta el producto NUEVO en Supabase (el id lo genera automáticamente la base)
+// ✔ Qué hace: Inserta el producto NUEVO en Supabase
 // ➡ SIGUIENTE: Regresa el producto creado → api/products/route.ts POST (Paso 15)
 export async function createProduct(nuevoProducto: NewProduct): Promise<Product> {
     const cookieStore = await cookies();
     const supabase = await createClient(cookieStore);
     
-    // ✅ NO le mandamos el id — Supabase lo genera automáticamente
+    // ✅ Aseguramos que sold siempre venga con valor 0 si es producto nuevo
+    const productoGuardar = {
+        ...nuevoProducto,
+        sold: nuevoProducto.sold ?? 0
+    };
+    
+    // ✅ Quitamos .single() y tomamos el primer elemento del arreglo
     const { data, error } = await supabase
         .from("Products")
-        .insert(nuevoProducto)
+        .insert(productoGuardar)
         .select()
-        .single()
 
     if (error) {
         console.error("❌ Error al crear producto en Supabase:", error);
         throw error;
     }
     
-    return data as Product;
+    if (!data || data.length === 0) {
+        throw new Error("No se devolvieron datos después de insertar");
+    }
+    
+    return data[0] as Product;
 }
     
 // PASO 11
