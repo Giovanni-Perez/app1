@@ -1,8 +1,6 @@
 "use client";
 
 import { Product } from "@/app/api/products/data";
-// ✅ Ruta CORRECTA: salimos de "components" para llegar a "actions.ts"
-import { crearProducto, editarProducto } from "../actions";
 import { useRouter } from "next/navigation";
 import {
   Button,
@@ -42,27 +40,43 @@ export function ProductForm({ Product }: Props) {
 
     try {
       if (esEdicion && Product) {
-        const resultado = await editarProducto(Product.id, datosProducto);
-        if (resultado.ok) {
-          alert("Producto actualizado");
-          router.push("/dashboard/products");
-        } else {
-          alert(`Error: ${resultado.error}`);
+        // ✅ Usamos la RUTA API PUT que ya tienes lista
+        const res = await fetch(`/api/products/${Product.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(datosProducto)
+        });
+
+        if (!res.ok) {
+          const error = await res.json();
+          throw new Error(error.error || "Error al actualizar");
         }
+
+        alert("Producto actualizado");
+        router.push("/dashboard/products");
       } else {
-        const resultado = await crearProducto(datosProducto);
-        if (resultado.ok) {
-          alert("Producto guardado");
-          router.push("/dashboard/products");
-        } else {
-          alert(`Error: ${resultado.error}`);
+        // ✅ Usamos la RUTA API POST que ya tienes lista
+        const res = await fetch("/api/products", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(datosProducto)
+        });
+
+        if (!res.ok) {
+          const error = await res.json();
+          throw new Error(error.message || "Error al guardar");
         }
+
+        alert("Producto guardado");
+        router.push("/dashboard/products");
       }
     } catch (err) {
       console.error(err);
       alert(`Error: ${(err as Error).message}`);
     }
   }
+
+
 
   return (
     <div className="mt-10 ml-6">
