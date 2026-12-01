@@ -28,7 +28,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
   // Envío el producto al componente ProductCardInfo para que lo muestre en pantalla
   return (
-    <div className="container mx-auto p-6">
+    <div className="container mx-auto p-4 sm:p-6">
       
       {/* Botón para regresar a la lista de productos */}
       <Link 
