@@ -4,7 +4,7 @@ import Link from 'next/link';
 export default function ProductCard({ product }: { product: any }) {
   return (
     <Link
-      href={`/detalle/${product.id}`}
+      href={`/products/${product.id}`}
       className="w-80 bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow"
     >
       <div className="w-full h-52 bg-gray-100 flex items-center justify-center">
