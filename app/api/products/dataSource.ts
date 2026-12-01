@@ -35,43 +35,28 @@ export async function getAllProductByid(id: number): Promise<Product | null> {
     }
     return data?.[0] ?? null;
 }
-
 // PASO 16
-// ✔ Qué hace: Genero el id secuencial y hago el .insert() para guardar el producto NUEVO en Supabase
+// ✔ Qué hace: Inserta el producto NUEVO en Supabase (el id lo genera automáticamente la base)
 // ➡ SIGUIENTE: Regresa el producto creado → api/products/route.ts POST (Paso 15)
 export async function createProduct(nuevoProducto: NewProduct): Promise<Product> {
     const cookieStore = await cookies();
     const supabase = await createClient(cookieStore);
-    const { data: todos, error: errorLista } = await supabase
-        .from("Products")
-        .select("id")
-        .order("id", { ascending: false })
-        .limit(1);
-
-    if (errorLista) {
-        console.error("Error al leer el último id", errorLista);
-        throw errorLista;
-    }
-
-    const ultimoId = todos?.[0]?.id ?? 0;
-    const siguienteId = Math.max(ultimoId + 1, 7);
-    const productoSecuencial = {
-        ...nuevoProducto,
-        id: siguienteId
-    }
-
+    
+    // ✅ NO le mandamos el id — Supabase lo genera automáticamente
     const { data, error } = await supabase
         .from("Products")
-        .insert(productoSecuencial)
+        .insert(nuevoProducto)
         .select()
         .single()
 
     if (error) {
-        console.error("Error al crear producto en Supabase", error);
+        console.error("❌ Error al crear producto en Supabase:", error);
         throw error;
     }
+    
     return data as Product;
 }
+    
 // PASO 11
 // ✔ Qué hace: Recibo el id + datos modificados, quito el campo que no existe y actualizo en Supabase
 // ➡ SIGUIENTE: Devuelvo el resultado → api/products/[id]/route.ts PUT (Paso 10)
